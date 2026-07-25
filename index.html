@@ -94,7 +94,7 @@
   </div>
 <script>
 (function(){
-  const COLS=24, ROWS=24;
+  const COLS=24, ROWS=24, GOAL0=10;
   const canvas=document.getElementById('game');
   const ctx=canvas.getContext('2d');
   const scoreEl=document.getElementById('score');
@@ -181,11 +181,11 @@
   function playLevel(){ tone(523,0.12,'triangle',0.20,0); tone(659,0.12,'triangle',0.20,0.10); tone(784,0.16,'triangle',0.22,0.20); tone(1047,0.24,'triangle',0.22,0.32); }
 
   function rand(n){return Math.floor(Math.random()*n);}
-  function goalFor(lv){ return 30*lv; }
+  function goalFor(lv){ return GOAL0*lv; }
   function updateHud(){
     levelEl.textContent=level;
-    const lvEaten=eaten-30*(level-1);
-    hintEl.innerHTML='📱 滑动控制 · 关卡 '+level+' · 进度 '+lvEaten+'/30 · 🍗大鸡肉=3个 · 空格暂停';
+    const lvEaten=eaten-GOAL0*(level-1);
+    hintEl.innerHTML='📱 滑动控制 · 关卡 '+level+' · 进度 '+lvEaten+'/'+GOAL0+' · 🍗大鸡肉=3个 · 空格暂停';
   }
 
   function cellFree(x,y){
