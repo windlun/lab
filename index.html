@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>霓虹贪吃蛇 · Neon Snake</title>
+<style>
+  :root{
+    --bg1:#0b0b1a; --bg2:#161632; --accent:#00ffc8; --food:#ff3b6b;
+    --text:#e8eaff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(120% 120% at 50% 0%, var(--bg2), var(--bg1));
+    color:var(--text); display:flex; flex-direction:column; align-items:center;
+    min-height:100dvh; padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
+    overflow:hidden; user-select:none; -webkit-user-select:none;
+  }
+  header{width:100%; max-width:480px; display:flex; justify-content:space-between; align-items:center; padding:14px 4px 10px;}
+  .title{font-size:20px; font-weight:700; letter-spacing:1px;
+    background:linear-gradient(90deg,var(--accent),#7a5cff); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .scores{display:flex; gap:16px; font-size:13px; text-align:right;}
+  .scores b{font-size:20px; color:#fff; display:block; line-height:1.1;}
+  .scores .lab{opacity:.6; font-size:11px; display:block; margin-bottom:2px;}
+
+  .stage{position:relative; width:min(92vw, 460px); aspect-ratio:1/1;
+    border-radius:20px; overflow:hidden;
+    box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 22px 55px rgba(0,0,0,.5), inset 0 0 70px rgba(0,255,200,.05);
+    background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.18));
+    touch-action:none;
+  }
+  canvas{display:block; width:100%; height:100%;}
+
+  .topbar{position:absolute; top:10px; right:10px; z-index:2;}
+  .icon-btn{width:40px;height:40px;border-radius:13px;border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.07); color:#fff; font-size:17px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;}
+
+  .overlay{position:absolute; inset:0; display:flex; flex-direction:column; gap:14px;
+    align-items:center; justify-content:center; text-align:center;
+    background:rgba(8,8,20,.74); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); padding:24px;}
+  .overlay.hidden{display:none;}
+  .overlay h2{margin:0; font-size:27px;
+    background:linear-gradient(90deg,var(--accent),#7a5cff); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .overlay p{margin:0; opacity:.82; font-size:14px; line-height:1.7;}
+  .btn{cursor:pointer; border:none; border-radius:999px; padding:15px 34px; font-size:16px; font-weight:700;
+    color:#04130f; background:linear-gradient(90deg,var(--accent),#4be0ff);
+    box-shadow:0 8px 26px rgba(0,255,200,.38); transition:transform .1s;}
+  .btn:active{transform:scale(.95);}
+
+  .hint{margin-top:16px; font-size:12px; opacity:.55; text-align:center; line-height:1.8; max-width:480px;}
+</style>
+</head>
+<body>
+  <header>
+    <div class="title">霓虹贪吃蛇</div>
+    <div class="scores">
+      <div><span class="lab">得分</span><b id="score">0</b></div>
+      <div><span class="lab">最高</span><b id="best">0</b></div>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="game"></canvas>
+    <div class="topbar"><button class="icon-btn" id="pauseBtn" aria-label="暂停">⏸</button></div>
+    <div class="overlay" id="overlay">
+      <h2 id="ovTitle">霓虹贪吃蛇</h2>
+      <p id="ovText">滑动屏幕或方向键控制方向<br>吃到光点得分，别撞墙和自己</p>
+      <button class="btn" id="startBtn">开始游戏</button>
+    </div>
+  </div>
+
+  <div class="hint">📱 手机：在画面上滑动手指控制方向 &nbsp;·&nbsp; 💻 电脑：方向键 / WASD &nbsp;·&nbsp; 空格暂停</div>
+
+<script>
+(function(){
+  const COLS=20, ROWS=20;
+  const canvas=document.getElementById('game');
+  const ctx=canvas.getContext('2d');
+  const scoreEl=document.getElementById('score');
+  const bestEl=document.getElementById('best');
+  const overlay=document.getElementById('overlay');
+  const ovTitle=document.getElementById('ovTitle');
+  const ovText=document.getElementById('ovText');
+  const startBtn=document.getElementById('startBtn');
+  const pauseBtn=document.getElementById('pauseBtn');
+  const stage=document.getElementById('stage');
+
+  let cell=0, dpr=1;
+  function resize(){
+    const rect=stage.getBoundingClientRect();
+    const size=Math.min(rect.width, rect.height);
+    dpr=window.devicePixelRatio||1;
+    canvas.width=Math.round(size*dpr);
+    canvas.height=Math.round(size*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    cell=size/COLS;
+  }
+  window.addEventListener('resize', resize);
+
+  let snake, dir, nextDir, food, score, best, speed, acc, last, state, raf;
+
+  best=parseInt(localStorage.getItem('neon_snake_best')||'0',10);
+  bestEl.textContent=best;
+
+  function rand(n){return Math.floor(Math.random()*n);}
+  function placeFood(){
+    let p;
+    do{ p={x:rand(COLS), y:rand(ROWS)}; }
+    while(snake && snake.some(s=>s.x===p.x && s.y===p.y));
+    food=p;
+  }
+  function reset(){
+    snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+    dir={x:1,y:0}; nextDir={x:1,y:0};
+    placeFood();
+    score=0; scoreEl.textContent=0;
+    speed=140; acc=0; last=0;
+  }
+
+  function start(){
+    reset(); state='playing'; overlay.classList.add('hidden'); pauseBtn.textContent='⏸';
+    last=performance.now(); raf=requestAnimationFrame(loop);
+  }
+
+  function loop(t){
+    if(state!=='playing') return;
+    const dt=t-last; last=t; acc+=dt;
+    if(acc>=speed){ acc-=speed; step(); }
+    draw(t);
+    raf=requestAnimationFrame(loop);
+  }
+
+  function step(){
+    dir=nextDir;
+    const head={x:snake[0].x+dir.x, y:snake[0].y+dir.y};
+    if(head.x<0||head.y<0||head.x>=COLS||head.y>=ROWS||
+       snake.some(s=>s.x===head.x && s.y===head.y)){
+      gameOver(); return;
+    }
+    snake.unshift(head);
+    if(head.x===food.x && head.y===food.y){
+      score+=10; scoreEl.textContent=score;
+      if(score%50===0 && speed>60) speed-=8;
+      placeFood();
+    } else {
+      snake.pop();
+    }
+  }
+
+  function gameOver(){
+    state='over';
+    if(score>best){ best=score; localStorage.setItem('neon_snake_best',best); bestEl.textContent=best; }
+    ovTitle.textContent='游戏结束';
+    ovText.innerHTML='本局得分 <b style="color:#fff">'+score+'</b><br>最高纪录 '+best;
+    startBtn.textContent='再来一局';
+    overlay.classList.remove('hidden');
+  }
+
+  function draw(t){
+    const W=COLS*cell;
+    ctx.clearRect(0,0,W,W);
+    // 网格
+    ctx.strokeStyle='rgba(255,255,255,.045)'; ctx.lineWidth=1;
+    for(let i=1;i<COLS;i++){
+      ctx.beginPath(); ctx.moveTo(i*cell,0); ctx.lineTo(i*cell,W); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0,i*cell); ctx.lineTo(W,i*cell); ctx.stroke();
+    }
+    // 食物脉冲
+    const pulse=0.5+0.5*Math.sin(t/220);
+    const fx=food.x*cell+cell/2, fy=food.y*cell+cell/2;
+    ctx.save();
+    ctx.shadowBlur=16+pulse*12; ctx.shadowColor='#ff3b6b';
+    ctx.fillStyle='#ff3b6b';
+    ctx.beginPath(); ctx.arc(fx,fy,cell*0.32*(0.88+pulse*0.18),0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    // 蛇
+    for(let i=snake.length-1;i>=0;i--){
+      const s=snake[i];
+      const hue=165 - (i/snake.length)*125;
+      const r=cell*0.46;
+      const cx=s.x*cell+cell/2, cy=s.y*cell+cell/2;
+      ctx.save();
+      ctx.shadowBlur=13; ctx.shadowColor='hsl('+hue+',100%,60%)';
+      ctx.fillStyle='hsl('+hue+',90%,'+(i===0?64:54)+'%)';
+      roundRect(cx-r,cy-r,r*2,r*2,cell*0.32); ctx.fill();
+      ctx.restore();
+      if(i===0) drawEyes(cx,cy);
+    }
+  }
+
+  function drawEyes(cx,cy){
+    ctx.fillStyle='#04130f';
+    const off=cell*0.18, er=cell*0.09;
+    let e1,e2;
+    if(dir.x===1){ e1={x:cx+off,y:cy-off}; e2={x:cx+off,y:cy+off}; }
+    else if(dir.x===-1){ e1={x:cx-off,y:cy-off}; e2={x:cx-off,y:cy+off}; }
+    else if(dir.y===-1){ e1={x:cx-off,y:cy-off}; e2={x:cx+off,y:cy-off}; }
+    else { e1={x:cx-off,y:cy+off}; e2={x:cx+off,y:cy+off}; }
+    ctx.beginPath(); ctx.arc(e1.x,e1.y,er,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(e2.x,e2.y,er,0,7); ctx.fill();
+  }
+
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  function setDir(nx,ny){
+    if(state!=='playing') return;
+    if(nx===-nextDir.x && ny===-nextDir.y) return; // 禁止掉头
+    nextDir={x:nx,y:ny};
+  }
+
+  window.addEventListener('keydown',e=>{
+    const k=e.key;
+    if(k==='ArrowUp'||k==='w'||k==='W') setDir(0,-1);
+    else if(k==='ArrowDown'||k==='s'||k==='S') setDir(0,1);
+    else if(k==='ArrowLeft'||k==='a'||k==='A') setDir(-1,0);
+    else if(k==='ArrowRight'||k==='d'||k==='D') setDir(1,0);
+    else if(k===' '){ e.preventDefault(); togglePause(); }
+  });
+
+  // 触摸滑动
+  let tsx=0,tsy=0,tracking=false;
+  stage.addEventListener('touchstart',e=>{ const t=e.touches[0]; tsx=t.clientX; tsy=t.clientY; tracking=true; },{passive:true});
+  stage.addEventListener('touchmove',e=>{ if(tracking) e.preventDefault(); },{passive:false});
+  stage.addEventListener('touchend',e=>{
+    if(!tracking) return; tracking=false;
+    const t=e.changedTouches[0];
+    const dx=t.clientX-tsx, dy=t.clientY-tsy;
+    if(Math.abs(dx)<12 && Math.abs(dy)<12) return;
+    if(Math.abs(dx)>Math.abs(dy)) setDir(dx>0?1:-1,0);
+    else setDir(0,dy>0?1:-1);
+  },{passive:true});
+
+  function togglePause(){
+    if(state==='playing'){
+      state='paused'; cancelAnimationFrame(raf);
+      ovTitle.textContent='已暂停'; ovText.textContent='点击继续游戏'; startBtn.textContent='继续';
+      overlay.classList.remove('hidden');
+    } else if(state==='paused'){
+      state='playing'; overlay.classList.add('hidden');
+      last=performance.now(); raf=requestAnimationFrame(loop);
+    }
+  }
+
+  startBtn.addEventListener('click',()=>{ if(state==='paused') togglePause(); else start(); });
+  pauseBtn.addEventListener('click',()=>{ if(state==='playing'||state==='paused') togglePause(); });
+
+  resize(); reset(); draw(performance.now());
+})();
+</script>
+</body>
+</html>
