@@ -3,151 +3,109 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>KIKI 游戏厅 · 选择你的战场</title>
+<title>Kiki's Lab · 实验室</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   :root{
-    --bg:#080b15;
+    --bg:#0a0c14;
     --ink:#e8eef7;
-    --sub:#8b98b0;
-    --snake1:#00f5c8;
-    --snake2:#a24bff;
-    --zom1:#7cc242;
-    --zom2:#c0453f;
+    --sub:#8390a8;
+    --line:rgba(255,255,255,.09);
   }
   html,body{height:100%}
   body{
-    background:var(--bg);
-    color:var(--ink);
+    background:var(--bg);color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    min-height:100dvh;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    padding:32px 20px calc(32px + env(safe-area-inset-bottom));
-    position:relative;
-    overflow:hidden;
+    min-height:100dvh;display:flex;align-items:center;justify-content:center;
+    padding:32px 20px calc(32px + env(safe-area-inset-bottom));position:relative;overflow:hidden;
   }
   body::before{
-    content:"";
-    position:absolute;inset:0;
+    content:"";position:absolute;inset:0;
     background-image:
-      linear-gradient(rgba(120,150,200,.045) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(120,150,200,.045) 1px,transparent 1px);
-    background-size:44px 44px;
-    mask-image:radial-gradient(ellipse at center,#000 30%,transparent 78%);
-    -webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 78%);
+      linear-gradient(rgba(120,150,200,.04) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(120,150,200,.04) 1px,transparent 1px);
+    background-size:40px 40px;
+    mask-image:radial-gradient(ellipse at center,#000 25%,transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse at center,#000 25%,transparent 75%);
     pointer-events:none;
   }
-  body::after{
-    content:"";
-    position:absolute;left:50%;top:42%;
-    width:720px;height:720px;transform:translate(-50%,-50%);
-    background:radial-gradient(circle,rgba(90,60,190,.16),transparent 62%);
-    pointer-events:none;
-  }
-  .wrap{position:relative;z-index:2;width:100%;max-width:720px}
+  .wrap{position:relative;z-index:2;width:100%;max-width:680px}
 
-  header{text-align:center;margin-bottom:34px}
-  .badge{
-    display:inline-block;font-size:11px;letter-spacing:3px;font-weight:600;
-    color:var(--snake1);border:1px solid rgba(0,245,200,.35);
-    border-radius:30px;padding:6px 14px;margin-bottom:16px;
-    text-transform:uppercase;
+  header{text-align:center;margin-bottom:36px}
+  .mark{
+    width:58px;height:58px;margin:0 auto 18px;border-radius:15px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:28px;
   }
-  h1{font-size:30px;font-weight:800;letter-spacing:1px;line-height:1.25}
-  h1 .glow{
-    background:linear-gradient(90deg,var(--snake1),var(--snake2));
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-  header p{color:var(--sub);font-size:13px;margin-top:10px;letter-spacing:.5px}
+  h1{font-size:27px;font-weight:800;letter-spacing:.5px;margin-bottom:8px}
+  h1 span{color:#7ee0c0}
+  header p{color:var(--sub);font-size:13px;line-height:1.6}
 
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  .section-title{font-size:11px;letter-spacing:2px;color:var(--sub);text-transform:uppercase;margin:0 0 14px 4px}
 
   .card{
-    position:relative;display:block;text-decoration:none;color:inherit;
-    border-radius:20px;padding:26px 22px 22px;
-    background:rgba(20,26,42,.72);
-    border:1px solid rgba(255,255,255,.08);
-    overflow:hidden;
-    transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s;
-    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit;
+    background:rgba(20,26,42,.6);border:1px solid var(--line);border-radius:16px;
+    padding:18px 18px;margin-bottom:12px;
+    transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s,background .22s;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   }
-  .card:hover,.card:active{transform:translateY(-6px)}
-  .card::before{
-    content:"";position:absolute;inset:0;opacity:0;transition:opacity .25s;
+  .card:hover,.card:active{transform:translateY(-4px);border-color:rgba(126,224,192,.45);background:rgba(24,32,50,.8)}
+  .card .ico{
+    width:52px;height:52px;flex:0 0 52px;border-radius:13px;
+    background:linear-gradient(135deg,rgba(0,245,200,.16),rgba(162,75,255,.16));
+    border:1px solid rgba(0,245,200,.28);
+    display:flex;align-items:center;justify-content:center;font-size:27px;
   }
-  .card.snake::before{background:radial-gradient(circle at 78% 12%,rgba(0,245,200,.16),transparent 55%)}
-  .card.zombie::before{background:radial-gradient(circle at 78% 12%,rgba(124,194,66,.16),transparent 55%)}
-  .card:hover::before,.card:active::before{opacity:1}
-  .card.snake:hover{border-color:rgba(0,245,200,.5);box-shadow:0 16px 40px -16px rgba(0,245,200,.35)}
-  .card.zombie:hover{border-color:rgba(124,194,66,.5);box-shadow:0 16px 40px -16px rgba(124,194,66,.35)}
+  .card .body{flex:1;min-width:0}
+  .card h2{font-size:16px;font-weight:700;margin-bottom:5px}
+  .card .desc{font-size:12px;color:var(--sub);line-height:1.5}
+  .card .arrow{font-size:20px;color:#7ee0c0;transition:transform .22s}
+  .card:hover .arrow{transform:translateX(4px)}
 
-  .icon{
-    width:64px;height:64px;border-radius:16px;margin-bottom:18px;
-    display:flex;align-items:center;justify-content:center;font-size:34px;
-    position:relative;z-index:1;
+  .soon{
+    display:flex;align-items:center;gap:16px;
+    border:1px dashed var(--line);border-radius:16px;padding:18px;
+    color:var(--sub);
   }
-  .snake .icon{background:linear-gradient(135deg,rgba(0,245,200,.2),rgba(162,75,255,.2));border:1px solid rgba(0,245,200,.3)}
-  .zombie .icon{background:linear-gradient(135deg,rgba(124,194,66,.2),rgba(192,69,63,.2));border:1px solid rgba(124,194,66,.3)}
-
-  .card h2{font-size:20px;font-weight:700;margin-bottom:6px;position:relative;z-index:1}
-  .snake h2{color:var(--snake1)}
-  .zombie h2{color:var(--zom1)}
-  .card .en{font-size:11px;letter-spacing:2px;color:var(--sub);text-transform:uppercase;margin-bottom:14px;position:relative;z-index:1}
-  .desc{font-size:13px;line-height:1.7;color:#b9c4d6;min-height:66px;position:relative;z-index:1}
-
-  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px;position:relative;z-index:1}
-  .tag{font-size:11px;color:var(--sub);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:4px 8px}
-
-  .go{
-    display:flex;align-items:center;justify-content:space-between;
-    font-size:13px;font-weight:600;padding-top:14px;
-    border-top:1px solid rgba(255,255,255,.08);position:relative;z-index:1;
+  .soon .ico{
+    width:52px;height:52px;flex:0 0 52px;border-radius:13px;
+    border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;
   }
-  .go .arrow{font-size:18px;transition:transform .25s}
-  .card:hover .arrow{transform:translateX(5px)}
-  .snake .go{color:var(--snake1)}
-  .zombie .go{color:var(--zom1)}
+  .soon h2{font-size:15px;font-weight:600;margin-bottom:5px;color:#aab6ca}
+  .soon .desc{font-size:12px;line-height:1.5}
 
-  footer{text-align:center;margin-top:30px;color:#5c6880;font-size:11px;letter-spacing:.5px;position:relative;z-index:2}
+  footer{text-align:center;margin-top:32px;color:#525d73;font-size:11px}
 </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <span class="badge">Kiki Arcade</span>
-      <h1>今天玩点<span class="glow">什么</span>？</h1>
-      <p>挑一个战场，指尖见真章</p>
+      <div class="mark">🧪</div>
+      <h1>Kiki's <span>Lab</span></h1>
+      <p>实验场 · 装着各种捣鼓出来的小项目</p>
     </header>
 
-    <div class="grid">
-      <a class="card snake" href="snake/">
-        <div class="icon">🐍</div>
-        <h2>霓虹贪吃蛇</h2>
-        <div class="en">Neon Snake</div>
-        <div class="desc">在霓虹网格里追逐发光美食， buffet 换色、大鸡腿加餐、张嘴吞噬，闯关不停。</div>
-        <div class="tags">
-          <span class="tag">滑动操控</span><span class="tag">闯关</span><span class="tag">音效</span>
-        </div>
-        <div class="go"><span>开始游戏</span><span class="arrow">→</span></div>
-      </a>
+    <p class="section-title">项目 / Projects</p>
 
-      <a class="card zombie" href="zombie/">
-        <div class="icon">🧟</div>
-        <h2>僵尸危机</h2>
-        <div class="en">Zombie Crisis</div>
-        <div class="desc">废墟末日里守住阵地，双枪切换、空格扫射，一波波尸潮冲你来。活到最后。</div>
-        <div class="tags">
-          <span class="tag">双端操作</span><span class="tag">尸潮</span><span class="tag">波次</span>
-        </div>
-        <div class="go"><span>开始游戏</span><span class="arrow">→</span></div>
-      </a>
+    <a class="card" href="miniapp/">
+      <div class="ico">🎮</div>
+      <div class="body">
+        <h2>Mini App · 小游戏合集</h2>
+        <div class="desc">霓虹贪吃蛇 &amp; 僵尸危机，点开即玩</div>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+
+    <div class="soon">
+      <div class="ico">＋</div>
+      <div class="body">
+        <h2>更多项目 · Coming soon</h2>
+        <div class="desc">新捣鼓的东西会陆续搬进来</div>
+      </div>
     </div>
 
-    <footer>Made with 💚 by Kiki · 手机 / 电脑都能玩</footer>
+    <footer>Made with 💚 by Kiki</footer>
   </div>
 </body>
 </html>
