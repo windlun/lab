@@ -1,6 +1,6 @@
-# 🧪 Kiki's Lab
+# 🧪 浅风的实验室
 
-Kiki 的实验场 —— 装着各种捣鼓出来的小项目。
+装着各种捣鼓出来的小项目。
 
 🔗 **实验室首页**：https://windlun.github.io/lab/
 
