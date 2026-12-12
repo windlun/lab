@@ -1,8 +1,8 @@
-# 🎮 KIKI 游戏厅
+# 🧪 Kiki's Lab
 
-两个纯前端小游戏，零依赖、零后端，打开网页就能玩，手机电脑都支持。
+Kiki 的实验场 —— 装着各种捣鼓出来的小项目。
 
-🔗 **在线玩**：https://windlun.github.io/miniapp/
+🔗 **实验室首页**：https://windlun.github.io/lab/
 
 ---
 
@@ -10,18 +10,27 @@
 
 ```
 .
-├── index.html          # 游戏厅导航首页（两个游戏入口）
-├── snake/
-│   └── index.html      # 霓虹贪吃蛇
-└── zombie/
-    └── index.html      # 僵尸危机
+├── index.html          # 实验室总门户
+├── README.md           # 本说明
+└── miniapp/            # 小游戏合集
+    ├── index.html      # 游戏厅导航首页
+    ├── snake/
+    │   └── index.html  # 霓虹贪吃蛇
+    └── zombie/
+        └── index.html  # 僵尸危机
 ```
 
-## 🎮 游戏列表
+## 🎮 项目列表
 
-### 🐍 霓虹贪吃蛇 · Neon Snake
+### Mini App · 小游戏合集
 
-🔗 https://windlun.github.io/miniapp/snake/
+🔗 https://windlun.github.io/lab/miniapp/
+
+两个纯前端小游戏，零依赖、零后端，打开网页就能玩，手机电脑都支持。
+
+#### 🐍 霓虹贪吃蛇 · Neon Snake
+
+🔗 https://windlun.github.io/lab/miniapp/snake/
 
 在霓虹网格里追逐发光美食，越吃越快。
 
@@ -34,9 +43,9 @@
   - 关卡目标（第 1 关 10 个，每关 +10）
   - 最高分本地永久保存
 
-### 🧟 僵尸危机 · Zombie Crisis
+#### 🧟 僵尸危机 · Zombie Crisis
 
-🔗 https://windlun.github.io/miniapp/zombie/
+🔗 https://windlun.github.io/lab/miniapp/zombie/
 
 俯视角末日废墟生存射击，守住阵地抵挡一波波尸潮。
 
@@ -63,8 +72,6 @@
 
 ## 🚀 本地运行
 
-直接双击 `index.html` 打开，或起个静态服务器：
-
 ```bash
 python -m http.server 8000
 # 浏览器访问 http://localhost:8000
@@ -76,4 +83,4 @@ python -m http.server 8000
 
 ---
 
-Made with 💚 by Kiki · 手机 / 电脑都能玩
+Made with 💚 by Kiki
